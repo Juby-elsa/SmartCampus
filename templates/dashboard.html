@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#F8F1E7] text-[#2B2B2B]">
+
+<nav class="bg-[#F36F21] text-white px-6 py-4">
+    <h1 class="text-2xl font-bold">Faculty Dashboard</h1>
+</nav>
+
+<div class="container mx-auto px-6 py-10">
+
+{% if courses %}
+    {% for course in courses %}
+    <div class="bg-white p-6 rounded shadow mb-8 border-l-4 border-[#F36F21]">
+
+        <h2 class="text-xl font-bold mb-4">
+            {{ course.code }} - {{ course.name }}
+        </h2>
+
+        <form onsubmit="submitAttendance(event, {{ course.id }})">
+
+            {% for student in course.students.all %}
+            <label class="block mb-2">
+                <input type="checkbox" value="{{ student.id }}">
+                {{ student.enrollment_number }} — {{ student.user.username }}
+            </label>
+            {% empty %}
+            <p class="text-gray-500">No students enrolled</p>
+            {% endfor %}
+
+            <button
+                type="submit"
+                class="mt-4 bg-[#F36F21] text-white px-6 py-2 rounded">
+                Submit Attendance
+            </button>
+        </form>
+
+    </div>
+    {% endfor %}
+{% else %}
+    <p class="text-red-600 font-bold">
+        No courses assigned to faculty.
+    </p>
+{% endif %}
+
+</div>
+
+<script>
+function submitAttendance(event, courseId) {
+    event.preventDefault();
+
+    const form = event.target;
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+
+    let present = [];
+    checkboxes.forEach(cb => {
+        if (cb.checked) present.push(parseInt(cb.value));
+    });
+
+    fetch('/attendance/mark_attendance/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            course: courseId,
+            present_students: present
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(`Present: ${data.present}\nAbsent: ${data.absent}`);
+    });
+}
+</script>
+
+</body>
+</html>

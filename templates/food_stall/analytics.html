@@ -1,0 +1,144 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Food Court Analytics - Smart Campus{% endblock %}
+{% block header_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Peak Times Card -->
+        <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-10">
+                <i data-lucide="clock" class="w-24 h-24"></i>
+            </div>
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">Optimization: Peak Times</h3>
+                    <p class="text-sm text-gray-500 mt-1">Live order flow to minimize waiting time</p>
+                </div>
+                <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600">
+                    <i data-lucide="zap"></i>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                {% for peak in peak_times %}
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-bold text-gray-700">
+                            {{ peak.time_slot__start_time|time:"H:i" }} - {{ peak.time_slot__end_time|time:"H:i" }}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-[10px] font-bold px-2 py-0.5 rounded {% if peak.count > 40 %}bg-red-50 text-red-600{% elif peak.count > 25 %}bg-yellow-50 text-yellow-600{% else %}bg-green-50 text-green-600{% endif %}">
+                                {% if peak.count > 40 %}High Congestion{% elif peak.count > 25 %}Moderate{% else
+                                %}Optimized{% endif %}
+                            </span>
+                            <span class="text-sm font-bold text-gray-900">{{ peak.count }} Orders</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500 {% if peak.count > 40 %}bg-red-500{% elif peak.count > 25 %}bg-yellow-500{% else %}bg-green-500{% endif %}"
+                            style="width: {% widthratio peak.count 50 100 %}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="py-12 text-center">
+                    <i data-lucide="database-zap" class="w-12 h-12 text-gray-200 mx-auto mb-4"></i>
+                    <p class="text-gray-400">No real-time demand data for today yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-50">
+                <div class="flex items-center gap-2 text-xs text-gray-400 font-bold uppercase tracking-wider">
+                    <i data-lucide="info" class="w-3 h-3"></i>
+                    <span>Real-time optimization status</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demand by Stall -->
+        <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-10">
+                <i data-lucide="store" class="w-24 h-24"></i>
+            </div>
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">Total Food Demand</h3>
+                    <p class="text-sm text-gray-500 mt-1">Real-time revenue and stall activity</p>
+                </div>
+                <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                    <i data-lucide="trending-up"></i>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left">
+                            <th class="pb-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Food Stall</th>
+                            <th class="pb-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Revenue
+                                (Today)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for demand in demand_by_stall %}
+                        <tr class="group hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4">
+                                <span class="font-bold text-gray-900">{{ demand.stall__name }}</span>
+                            </td>
+                            <td class="py-4 text-right">
+                                <span class="text-indigo-600 font-bold">Rs. {{ demand.total_sales }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="py-12 text-center">
+                                <i data-lucide="shopping-cart" class="w-12 h-12 text-gray-200 mx-auto mb-4"></i>
+                                <p class="text-gray-400">No stall activity detected today.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Suggestion / Rush Prediction -->
+    <div class="bg-indigo-900 p-8 rounded-3xl text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 opacity-10">
+            <i data-lucide="brain" class="w-64 h-64"></i>
+        </div>
+        <div class="relative z-10 flex flex-col md:flex-row items-center gap-8">
+            <div
+                class="w-20 h-20 bg-indigo-500 rounded-2xl flex items-center justify-center text-white shadow-lg animate-pulse">
+                <i data-lucide="sparkles" class="w-10 h-10"></i>
+            </div>
+            <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                    <h3 class="text-2xl font-bold">AI Smart Recommendation</h3>
+                    <span class="px-2 py-0.5 bg-green-500 text-[10px] font-bold text-white rounded">LIVE</span>
+                </div>
+                <p class="text-indigo-100 mt-2 leading-relaxed text-lg font-medium">
+                    {% if rush_prediction.peak_slot %}
+                    Demand analysis shows peak traffic at <strong>{{ rush_prediction.peak_slot }}</strong>.
+                    <span class="block mt-2 text-indigo-400 font-bold italic">
+                        Recommendation: {{ rush_prediction.recommendation }}
+                    </span>
+                    {% else %}
+                    Waiting for initial pre-order data to generate optimization insights.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="flex flex-col gap-3">
+                <a href="{% url 'stall_list' %}"
+                    class="px-8 py-3 bg-white text-indigo-900 rounded-xl font-bold hover:bg-indigo-50 transition-all text-center">
+                    Start Pre-Order
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up | Smart LPU Campus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#F8F1E7] flex items-center justify-center min-h-screen">
+
+    <div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-md border-t-8 border-[#F36F21]">
+
+        <h2 class="text-3xl font-bold text-center text-[#F36F21] mb-6">
+            Sign Up
+        </h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1 capitalize">
+                    {{ field.label }}
+                </label>
+                {{ field.errors }}
+                {{ field }}
+                {% if field.help_text %}
+                <p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit"
+                class="w-full bg-[#F36F21] text-white py-2 rounded-lg font-semibold hover:bg-[#E65C00] transition">
+                Create Account
+            </button>
+        </form>
+
+        <div class="mt-4 text-center">
+            <p class="text-sm text-gray-600">Already have an account?
+                <a href="{% url 'login' %}" class="text-[#F36F21] hover:underline font-medium">Log in</a>
+            </p>
+        </div>
+
+        <p class="text-xs text-center mt-6 text-gray-500">
+            © 2026 Lovely Professional University
+        </p>
+    </div>
+
+</body>
+
+</html>

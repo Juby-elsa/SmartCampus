@@ -1,0 +1,148 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Resource Analytics - Smart Campus{% endblock %}
+{% block header_title %}Campus Resource Management{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                    <i data-lucide="building"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Total Blocks</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{ blocks.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                    <i data-lucide="door-open"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Classrooms</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{ classroom_stats|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+                    <i data-lucide="users"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Campus Capacity</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{ total_capacity }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parameter Estimations -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Student-Faculty Ratio</p>
+            <h3 class="text-xl font-bold text-gray-900">{{ params.student_faculty_ratio }}:1</h3>
+            <p class="text-[10px] text-gray-400 mt-2">Campus-wide average</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-indigo-500">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Avg Class Size</p>
+            <h3 class="text-xl font-bold text-gray-900">{{ params.avg_class_size }}</h3>
+            <p class="text-[10px] text-gray-400 mt-2">Students per course</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-green-500">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Total Enrollment</p>
+            <h3 class="text-xl font-bold text-gray-900">{{ params.total_enrollment }}</h3>
+            <p class="text-[10px] text-gray-400 mt-2">Active students</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-blue-500">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Faculty Count</p>
+            <h3 class="text-xl font-bold text-gray-900">{{ params.total_faculty }}</h3>
+            <p class="text-[10px] text-gray-400 mt-2">Regular & Adjunct</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Classroom Utilization -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-900">Capacity Utilization</h3>
+                <p class="text-xs text-gray-500 mt-1">Enrollment vs Room Capacity</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left bg-white/50">
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Room</th>
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Type</th>
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Utilization</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for stat in classroom_stats %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="p-4 font-bold text-gray-900">{{ stat.classroom }}</td>
+                            <td class="p-4 text-sm text-gray-600 capitalize">{{ stat.classroom.get_room_type_display }}
+                            </td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex-1 bg-gray-100 rounded-full h-2 min-w-[80px]">
+                                        <div class="{% if stat.utilization > 80 %}bg-red-500{% elif stat.utilization > 50 %}bg-orange-500{% else %}bg-green-500{% endif %} h-2 rounded-full"
+                                            style="width: {{ stat.utilization }}%"></div>
+                                    </div>
+                                    <span class="text-xs font-bold text-gray-700">{{ stat.utilization }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Faculty Workload -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-900">Workload Distribution</h3>
+                <p class="text-xs text-gray-500 mt-1">Faculty Academic Load Summary</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left bg-white/50">
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Faculty</th>
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Credits</th>
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Sessions</th>
+                            <th class="p-4 text-xs font-bold text-gray-400 uppercase">Workload</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for stat in faculty_stats %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="p-4">
+                                <p class="font-bold text-gray-900">{{ stat.faculty.user.get_full_name }}</p>
+                                <p class="text-[10px] text-gray-400 uppercase">{{ stat.faculty.employee_id }}</p>
+                            </td>
+                            <td class="p-4 text-sm text-gray-600">{{ stat.total_credits }}</td>
+                            <td class="p-4 text-sm text-gray-600">{{ stat.session_count }}</td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase 
+                                    {% if stat.workload_score > 20 %}bg-red-100 text-red-800
+                                    {% elif stat.workload_score > 10 %}bg-orange-100 text-orange-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {% if stat.workload_score > 20 %}High Load{% elif stat.workload_score > 10 %}Medium{% else %}Optimal{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

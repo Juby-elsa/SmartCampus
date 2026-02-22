@@ -1,0 +1,2 @@
+# Smart Campus Management System
+

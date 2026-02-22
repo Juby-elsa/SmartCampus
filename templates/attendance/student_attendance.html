@@ -1,0 +1,320 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .student-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .student-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .summary-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .summary-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .summary-card.low-attendance::before {
+        background: linear-gradient(90deg, #ff6b6b 0%, #ee5a6f 100%);
+    }
+
+    .course-name {
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .attendance-percentage {
+        font-size: 3em;
+        font-weight: bold;
+        margin: 15px 0;
+    }
+
+    .attendance-percentage.good {
+        color: #28a745;
+    }
+
+    .attendance-percentage.warning {
+        color: #ffc107;
+    }
+
+    .attendance-percentage.danger {
+        color: #dc3545;
+    }
+
+    .attendance-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.5em;
+        font-weight: bold;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.85em;
+        color: #666;
+    }
+
+    .warning-box {
+        background: #fff3cd;
+        border-left: 5px solid #ffc107;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .warning-box.danger {
+        background: #f8d7da;
+        border-left-color: #dc3545;
+    }
+
+    .warning-box h3 {
+        margin: 0 0 10px 0;
+        color: #856404;
+    }
+
+    .warning-box.danger h3 {
+        color: #721c24;
+    }
+
+    .recent-records {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .recent-records h2 {
+        margin: 0 0 20px 0;
+    }
+
+    .record-item {
+        padding: 15px;
+        border-left: 4px solid #ddd;
+        margin-bottom: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .record-item.present {
+        border-left-color: #28a745;
+        background: #f8fff9;
+    }
+
+    .record-item.absent {
+        border-left-color: #dc3545;
+        background: #fff8f8;
+    }
+
+    .record-info {
+        flex: 1;
+    }
+
+    .record-date {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .record-course {
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .record-status {
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9em;
+    }
+
+    .record-status.present {
+        background: #28a745;
+        color: white;
+    }
+
+    .record-status.absent {
+        background: #dc3545;
+        color: white;
+    }
+
+    .record-status.late {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .circular-progress {
+        width: 150px;
+        height: 150px;
+        margin: 20px auto;
+        position: relative;
+    }
+
+    .circular-progress svg {
+        transform: rotate(-90deg);
+    }
+
+    .circular-progress circle {
+        fill: none;
+        stroke-width: 10;
+    }
+
+    .circular-progress .bg {
+        stroke: #e0e0e0;
+    }
+
+    .circular-progress .progress {
+        stroke: #4facfe;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 1s;
+    }
+
+    .circular-progress .progress.low {
+        stroke: #dc3545;
+    }
+
+    .circular-progress .percentage-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 2em;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-container">
+    <div class="student-header">
+        <h1>ðŸ“š My Attendance Record</h1>
+        <p>Track your attendance and stay informed</p>
+    </div>
+
+    {% for item in summary %}
+    {% if item.is_low %}
+    <div class="warning-box danger">
+        <h3>âš ï¸ Low Attendance Warning</h3>
+        <p>Your attendance in <strong>{{ item.course.code }} - {{ item.course.name }}</strong> is <strong>{{ item.percentage }}%</strong>, which is below the required 75%. Please ensure you attend future classes
+            to avoid debarment.</p>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <div class="summary-cards">
+        {% for item in summary %}
+        <div class="summary-card {% if item.is_low %}low-attendance{% endif %}">
+            <div class="course-name">{{ item.course.code }} - {{ item.course.name }}</div>
+
+            <div class="circular-progress">
+                <svg width="150" height="150">
+                    <circle class="bg" cx="75" cy="75" r="65"></circle>
+                    <circle class="progress {% if item.percentage < 75 %}low{% endif %}" cx="75" cy="75" r="65"
+                        stroke-dasharray="{{ item.percentage|floatformat:0 }} 408" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="percentage-text">{{ item.percentage|floatformat:0 }}%</div>
+            </div>
+
+            <div class="attendance-stats">
+                <div class="stat-item">
+                    <span class="stat-value" style="color: #28a745;">{{ item.present }}</span>
+                    <span class="stat-label">Present</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" style="color: #dc3545;">{{ item.absent }}</span>
+                    <span class="stat-label">Absent</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" style="color: #666;">{{ item.total }}</span>
+                    <span class="stat-label">Total</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="summary-card">
+            <p>No attendance records found yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="recent-records">
+        <h2>Recent Attendance History</h2>
+        {% for record in recent_records %}
+        <div class="record-item {{ record.status }}">
+            <div class="record-info">
+                <div class="record-date">{{ record.session.date }} - {{ record.session.start_time }}</div>
+                <div class="record-course">{{ record.session.course.code }} - {{ record.session.course.name }}</div>
+                {% if record.marked_via != 'manual' %}
+                <small style="color: #999;">Marked via: {{ record.marked_via }}</small>
+                {% endif %}
+            </div>
+            <div class="record-status {{ record.status }}">{{ record.status|title }}</div>
+        </div>
+        {% empty %}
+        <p>No attendance records yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Animate circular progress
+    document.addEventListener('DOMContentLoaded', function () {
+        const circles = document.querySelectorAll('.circular-progress .progress');
+        circles.forEach(circle => {
+            const dashArray = circle.getAttribute('stroke-dasharray').split(' ');
+            const percentage = parseFloat(dashArray[0]);
+            const circumference = 408;
+            const offset = circumference - (percentage / 100 * circumference);
+
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Available Remedial Sessions - Smart Campus{% endblock %}
+{% block header_title %}Remedial Sessions{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Available Remedial Classes</h2>
+            <p class="text-gray-500">View and join scheduled make-up sessions</p>
+        </div>
+        <a href="{% url 'remedial:mark_attendance' %}"
+            class="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100">
+            <i data-lucide="key" class="w-5 h-5"></i>
+            Enter Remedial Code
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for session in sessions %}
+        <div
+            class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
+            <div class="p-6 flex-1">
+                <div class="flex justify-between items-start mb-4">
+                    <span
+                        class="px-2.5 py-1 bg-orange-50 text-orange-600 text-[10px] font-black uppercase tracking-widest rounded-md border border-orange-100">
+                        {{ session.course.code }}
+                    </span>
+                    {% if session.id in attended_session_ids %}
+                    <span class="flex items-center gap-1 text-green-600 font-bold text-xs">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Marked
+                    </span>
+                    {% endif %}
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">{{ session.course.name }}</h3>
+                <p class="text-sm text-gray-500 line-clamp-2 mb-4">{{ session.description|default:"No description
+                    provided." }}</p>
+
+                <div class="space-y-2 mt-auto">
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="calendar" class="w-4 h-4 opacity-40"></i>
+                        {{ session.date_time|date:"d M Y" }}
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="clock" class="w-4 h-4 opacity-40"></i>
+                        {{ session.date_time|time:"H:i" }} ({{ session.duration_minutes }} min)
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="map-pin" class="w-4 h-4 opacity-40"></i>
+                        {% if session.classroom %}{{ session.classroom }}{% elif session.online_link %}Online{% else
+                        %}TBA{% endif %}
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="user" class="w-4 h-4 opacity-40"></i>
+                        Prof. {{ session.faculty.user.get_full_name }}
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                {% if session.id in attended_session_ids %}
+                <button disabled
+                    class="w-full py-2.5 bg-gray-200 text-gray-500 rounded-lg text-sm font-bold cursor-not-allowed">
+                    Attendance Recorded
+                </button>
+                {% else %}
+                <a href="{% url 'remedial:mark_attendance' %}"
+                    class="block w-full py-2.5 bg-white border border-indigo-200 text-indigo-600 rounded-lg text-sm font-bold text-center hover:bg-indigo-50 transition-colors">
+                    Mark Attendance
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-20 text-center">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="book-open" class="w-10 h-10 text-gray-300"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">No Sessions Found</h3>
+            <p class="text-gray-500">There are no remedial sessions scheduled at the moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

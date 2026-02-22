@@ -1,0 +1,96 @@
+﻿{% extends 'base.html' %}
+{% block title %}Cart - Smart Campus{% endblock %}
+{% block header_title %}Your Cart{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    {% if cart %}
+    <div class="flex flex-col lg:flex-row gap-8">
+        <div class="flex-1">
+            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                <div class="divide-y divide-gray-50">
+                    {% for cid, item in cart.items %}
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 bg-gray-50 rounded-xl flex items-center justify-center text-gray-300">
+                                <i data-lucide="utensils" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-900">{{ item.name }}</h4>
+                                <p class="text-xs text-gray-500">{{ item.stall_name }}</p>
+                                <div class="mt-2 flex items-center gap-3">
+                                    <div class="flex items-center bg-gray-100 rounded-lg overflow-hidden">
+                                        <a href="{% url 'update_cart' cid 'remove' %}"
+                                            class="px-3 py-1 hover:bg-gray-200 text-gray-600 font-bold">-</a>
+                                        <span class="px-2 text-sm font-bold text-gray-900">
+                                            {{ item.quantity }}
+                                        </span>
+                                        <a href="{% url 'update_cart' cid 'add' %}"
+                                            class="px-3 py-1 hover:bg-gray-200 text-gray-600 font-bold">+</a>
+                                    </div>
+                                    <a href="{% url 'remove_from_cart' cid %}"
+                                        class="text-xs text-red-500 font-medium">Remove</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-900">Rs. {{ item.price }}</p>
+                            <p class="text-[10px] text-gray-400">Qty: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="p-6 bg-gray-50 flex justify-between items-center">
+                    <span class="text-gray-900 font-bold text-lg">Total</span>
+                    <span class="text-2xl font-bold text-orange-600">Rs. {{ total }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="lg:w-80">
+            <form action="{% url 'place_order' %}" method="POST"
+                class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
+                {% csrf_token %}
+                <h3 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="clock" class="text-orange-600"></i>Pickup Slot
+                </h3>
+                <div class="space-y-3 mb-8">
+                    {% for s in time_slots %}
+                    <label class="block relative cursor-pointer group">
+                        {% if s.is_full %}
+                        <input type="radio" name="time_slot" value="{{ s.slot.id }}" class="peer sr-only" required
+                            disabled>
+                        {% else %}
+                        <input type="radio" name="time_slot" value="{{ s.slot.id }}" class="peer sr-only" required>
+                        {% endif %}
+                        <div
+                            class="p-4 border-2 rounded-xl transition-all border-gray-100 peer-checked:border-orange-500 peer-checked:bg-orange-50">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-gray-900 text-sm">
+                                    {{ s.slot.start_time|time:"H:i" }} - {{ s.slot.end_time|time:"H:i" }}
+                                </span>
+                                {% if s.is_full %}
+                                <span class="text-[10px] font-bold text-red-500">FULL</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit"
+                    class="w-full py-4 bg-gray-900 text-white rounded-xl font-bold hover:bg-orange-600 transition-all">Order
+                    Now</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="py-20 text-center bg-white rounded-3xl border border-gray-100">
+        <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200"><i
+                data-lucide="shopping-cart" class="w-10 h-10"></i></div>
+        <h3 class="text-xl font-bold text-gray-900">Your cart is empty</h3>
+        <p class="text-gray-500 mt-2">Go back and add some delicious food!</p>
+        <a href="{% url 'stall_list' %}"
+            class="inline-block mt-6 px-8 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-orange-600 transition-all">Browse
+            Stalls</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

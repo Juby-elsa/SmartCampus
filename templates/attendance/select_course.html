@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Select Course{% endblock %}
+
+{% block extra_css %}
+<style>
+    .select-container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    .select-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .select-header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .select-header p {
+        color: #666;
+        font-size: 1.1em;
+    }
+
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+
+    .course-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        border: 3px solid transparent;
+    }
+
+    .course-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+    }
+
+    .course-code {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+
+    .course-name {
+        font-size: 1.1em;
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    .course-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        font-size: 0.9em;
+        color: #666;
+    }
+
+    .info-item {
+        text-align: center;
+    }
+
+    .info-value {
+        display: block;
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .info-label {
+        font-size: 0.85em;
+        color: #999;
+    }
+
+    .no-courses {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .no-courses-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="select-container">
+    <div class="select-header">
+        <h1>📚 Select Course</h1>
+        <p>Choose a course to mark attendance</p>
+    </div>
+
+    {% if courses %}
+    <div class="courses-grid">
+        {% for course in courses %}
+        <a href="{% url 'mark_attendance' course.id %}" class="course-card">
+            <div class="course-code">{{ course.code }}</div>
+            <div class="course-name">{{ course.name }}</div>
+            <div class="course-info">
+                <div class="info-item">
+                    <span class="info-value">{{ course.students.count }}</span>
+                    <span class="info-label">Students</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-value">{{ course.credits }}</span>
+                    <span class="info-label">Credits</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-courses">
+        <div class="no-courses-icon">📭</div>
+        <h2>No Courses Found</h2>
+        <p>You don't have any active courses assigned yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

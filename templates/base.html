@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Campus UMS{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(243, 111, 33, 0.1);
+            color: #F36F21;
+        }
+
+        .sidebar-link.active {
+            background-color: #F36F21;
+            color: white;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#F36F21] rounded-lg flex items-center justify-center text-white">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-gray-900">SmartCampus</span>
+            </div>
+
+            <nav class="flex-1 px-4 space-y-1 mt-4">
+                <a href="{% url 'dashboard' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.path == '/dashboard/' %}active{% endif %}">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+
+                {% if user.user_type == 'faculty' %}
+                <a href="{% url 'mark_attendance_select' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <span class="font-medium">Mark Attendance</span>
+                </a>
+                <a href="{% url 'attendance_dashboard' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="bar-chart" class="w-5 h-5"></i>
+                    <span class="font-medium">Analytics</span>
+                </a>
+                <a href="{% url 'face_recognition_attendance' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                    <span class="font-medium">Face Recognition</span>
+                </a>
+                <a href="{% url 'send_notification' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    <span class="font-medium">Notifications</span>
+                </a>
+                <a href="{% url 'remedial:faculty_dashboard' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="plus-square" class="w-5 h-5"></i>
+                    <span class="font-medium">Remedial Management</span>
+                </a>
+                {% else %}
+                <a href="{% url 'student_attendance' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                    <span class="font-medium">My Attendance</span>
+                </a>
+                <a href="{% url 'remedial:student_list' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="key" class="w-5 h-5"></i>
+                    <span class="font-medium">Mark Remedial</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'stall_list' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="utensils" class="w-5 h-5"></i>
+                    <span class="font-medium">Food Court</span>
+                </a>
+
+                <a href="{% url 'resource_dashboard' %}"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                    <span class="font-medium">Resources</span>
+                </a>
+
+                <a href="#"
+                    class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span class="font-medium">Courses</span>
+                </a>
+
+                <div class="pt-4 mt-4 border-t border-gray-100">
+                    <a href="#"
+                        class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                        <span class="font-medium">Profile</span>
+                    </a>
+                    <a href="{% url 'logout' %}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200 mt-2">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span class="font-medium">Logout</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="p-6 border-t border-gray-100">
+                <div class="bg-orange-50 rounded-2xl p-4">
+                    <p class="text-xs font-semibold text-[#F36F21] uppercase tracking-wider mb-1">Support</p>
+                    <p class="text-sm text-gray-600 mb-3">Need help with UMS?</p>
+                    <button
+                        class="w-full py-2 bg-white border border-orange-200 text-[#F36F21] rounded-lg text-sm font-semibold hover:bg-orange-50 transition-colors">Contact
+                        Admin</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Topbar -->
+            <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 z-10">
+                <div class="flex items-center gap-4">
+                    <button class="md:hidden p-2 text-gray-600">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold text-gray-800">{% block header_title %}Dashboard{% endblock %}</h1>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="relative hidden sm:block">
+                        <i data-lucide="search"
+                            class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Search..."
+                            class="pl-10 pr-4 py-2 bg-gray-100 border-none rounded-xl text-sm focus:ring-2 focus:ring-[#F36F21] w-64 transition-all">
+                    </div>
+
+                    <a href="{% url 'view_cart' %}"
+                        class="relative p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors group">
+                        <i data-lucide="shopping-cart" class="w-5 h-5 group-hover:text-orange-600"></i>
+                        {% if request.session.cart %}
+                        <span
+                            class="absolute -top-1 -right-1 w-5 h-5 bg-orange-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-white">
+                            {{ request.session.cart|length }}
+                        </span>
+                        {% endif %}
+                    </a>
+
+                    <button class="relative p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span
+                            class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+
+                    <div class="flex items-center gap-3 border-l border-gray-200 pl-6">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-bold text-gray-900">{{ user.first_name }} {{ user.last_name }}</p>
+                            <p class="text-xs text-gray-500 capitalize">{{ user.user_type }}</p>
+                        </div>
+                        <div
+                            class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 font-bold border border-indigo-200 uppercase">
+                            {{ user.first_name|first }}{{ user.last_name|first }}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="flex-1 overflow-y-auto p-8">
+                {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for message in messages %}
+                    <div
+                        class="p-4 rounded-xl border {% if message.tags == 'success' %}bg-green-50 border-green-200 text-green-700{% else %}bg-red-50 border-red-200 text-red-700{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

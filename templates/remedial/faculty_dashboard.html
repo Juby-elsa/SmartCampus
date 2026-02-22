@@ -1,0 +1,95 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Faculty Remedial Dashboard - Smart Campus{% endblock %}
+{% block header_title %}Remedial Management{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Scheduled Remedial Sessions</h2>
+            <p class="text-gray-500">Manage and track attendance for make-up classes</p>
+        </div>
+        <a href="{% url 'remedial:schedule_remedial' %}"
+            class="flex items-center gap-2 px-6 py-3 bg-[#F36F21] text-white rounded-xl font-semibold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            Schedule New Session
+        </a>
+    </div>
+
+    {% if sessions %}
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Course</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date & Time</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Classroom / Link
+                    </th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Remedial Code
+                    </th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Attendance</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Action
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for session in sessions %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-900">{{ session.course.code }}</div>
+                        <div class="text-sm text-gray-500">{{ session.course.name }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        {{ session.date_time|date:"D, d M Y" }}<br>
+                        {{ session.date_time|time:"H:i" }} ({{ session.duration_minutes }} min)
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        {% if session.classroom %}<span class="inline-flex items-center gap-1.5"><i
+                                data-lucide="building" class="w-4 h-4"></i> {{ session.classroom }}</span>
+                        {% elif session.online_link %}
+                        <a href="{{ session.online_link }}" target="_blank"
+                            class="text-blue-600 hover:underline flex items-center gap-1.5"><i
+                                data-lucide="external-link" class="w-4 h-4"></i> Online Link</a>
+                        {% else %}
+                        <span class="text-gray-400">Not specified</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg font-mono font-bold tracking-wider border border-indigo-100">
+                            {{ session.code }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium border border-green-100">
+                            {{ session.attendance_records.count }} Present
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="{% url 'remedial:session_detail' session.id %}"
+                            class="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all inline-block">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl border border-dashed border-gray-200 p-12 text-center">
+        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="calendar-x" class="w-8 h-8 text-gray-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">No Remedial Sessions</h3>
+        <p class="text-gray-500 mb-6">You haven't scheduled any remedial or make-up classes yet.</p>
+        <a href="{% url 'remedial:schedule_remedial' %}"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-[#F36F21] text-white rounded-xl font-semibold hover:bg-orange-600 transition-all">
+            Schedule Your First Session
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

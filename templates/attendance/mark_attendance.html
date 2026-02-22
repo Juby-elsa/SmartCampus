@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mark Attendance - {{ course.code }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .course-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .course-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 2em;
+    }
+
+    .course-header p {
+        margin: 5px 0;
+        opacity: 0.9;
+    }
+
+    .attendance-controls {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .counter {
+        display: flex;
+        gap: 20px;
+    }
+
+    .counter-item {
+        text-align: center;
+        padding: 15px 25px;
+        border-radius: 8px;
+    }
+
+    .counter-item.present {
+        background: #d4edda;
+        border: 2px solid #28a745;
+    }
+
+    .counter-item.absent {
+        background: #f8d7da;
+        border: 2px solid #dc3545;
+    }
+
+    .counter-item .number {
+        font-size: 2em;
+        font-weight: bold;
+        display: block;
+    }
+
+    .counter-item .label {
+        font-size: 0.9em;
+        color: #666;
+    }
+
+    .bulk-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-bulk {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .btn-bulk.select-all {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-bulk.deselect-all {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-bulk:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .students-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .student-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 3px solid transparent;
+    }
+
+    .student-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .student-card.present {
+        border-color: #28a745;
+        background: #f8fff9;
+    }
+
+    .student-card.absent {
+        border-color: #dc3545;
+        background: #fff8f8;
+    }
+
+    .student-photo {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        display: block;
+        object-fit: cover;
+        border: 3px solid #ddd;
+    }
+
+    .student-info {
+        text-align: center;
+    }
+
+    .student-name {
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-bottom: 5px;
+    }
+
+    .student-enrollment {
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .status-badge.present {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-badge.absent {
+        background: #dc3545;
+        color: white;
+    }
+
+    .submit-section {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1em;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="attendance-container">
+    <div class="course-header">
+        <h1>📚 {{ course.code }} - {{ course.name }}</h1>
+        <p>📅 Date: <span id="current-date">{{ date|date:"Y-m-d" }}</span></p>
+        <p>⏰ Time: <span id="current-time">{{ time|time:"H:i" }}</span></p>
+    </div>
+
+    <div class="attendance-controls">
+        <div class="counter">
+            <div class="counter-item present">
+                <span class="number" id="present-count">0</span>
+                <span class="label">Present</span>
+            </div>
+            <div class="counter-item absent">
+                <span class="number" id="absent-count">{{ students|length }}</span>
+                <span class="label">Absent</span>
+            </div>
+        </div>
+
+        <div class="bulk-actions">
+            <button type="button" class="btn-bulk select-all" onclick="selectAll()">✓ Mark All Present</button>
+            <button type="button" class="btn-bulk deselect-all" onclick="deselectAll()">✗ Mark All Absent</button>
+        </div>
+    </div>
+
+    <form method="post" id="attendance-form">
+        {% csrf_token %}
+
+        <div class="students-grid">
+            {% for student in students %}
+            <div class="student-card absent" data-student-id="{{ student.id }}" onclick="toggleAttendance(this)">
+                {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="{{ student.user.get_full_name }}" class="student-photo">
+                {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="{{ student.user.get_full_name }}"
+                    class="student-photo">
+                {% endif %}
+
+                <div class="student-info">
+                    <div class="student-name">{{ student.user.get_full_name }}</div>
+                    <div class="student-enrollment">{{ student.enrollment_number }}</div>
+                    <span class="status-badge absent">Absent</span>
+                </div>
+
+                <input type="checkbox" name="student_ids" value="{{ student.id }}" style="display: none;">
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="submit-section">
+            <div class="form-group">
+                <label for="location">Location (Optional):</label>
+                <input type="text" id="location" name="location" placeholder="e.g., Room 101, Lab A">
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Notes (Optional):</label>
+                <textarea id="notes" name="notes" rows="3"
+                    placeholder="Any additional notes about this session..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">✓ Submit Attendance</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Update date and time
+    function updateDateTime() {
+        const now = new Date();
+        document.getElementById('current-date').textContent = now.toLocaleDateString();
+        document.getElementById('current-time').textContent = now.toLocaleTimeString();
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Toggle attendance for a student
+    function toggleAttendance(card) {
+        const checkbox = card.querySelector('input[type="checkbox"]');
+        const badge = card.querySelector('.status-badge');
+
+        if (card.classList.contains('absent')) {
+            // Mark as present
+            card.classList.remove('absent');
+            card.classList.add('present');
+            badge.classList.remove('absent');
+            badge.classList.add('present');
+            badge.textContent = 'Present';
+            checkbox.checked = true;
+        } else {
+            // Mark as absent
+            card.classList.remove('present');
+            card.classList.add('absent');
+            badge.classList.remove('present');
+            badge.classList.add('absent');
+            badge.textContent = 'Absent';
+            checkbox.checked = false;
+        }
+
+        updateCounters();
+    }
+
+    // Select all students
+    function selectAll() {
+        const cards = document.querySelectorAll('.student-card');
+        cards.forEach(card => {
+            if (card.classList.contains('absent')) {
+                toggleAttendance(card);
+            }
+        });
+    }
+
+    // Deselect all students
+    function deselectAll() {
+        const cards = document.querySelectorAll('.student-card');
+        cards.forEach(card => {
+            if (card.classList.contains('present')) {
+                toggleAttendance(card);
+            }
+        });
+    }
+
+    // Update counters
+    function updateCounters() {
+        const presentCount = document.querySelectorAll('.student-card.present').length;
+        const absentCount = document.querySelectorAll('.student-card.absent').length;
+
+        document.getElementById('present-count').textContent = presentCount;
+        document.getElementById('absent-count').textContent = absentCount;
+    }
+
+    // Form submission confirmation
+    document.getElementById('attendance-form').addEventListener('submit', function (e) {
+        const presentCount = document.querySelectorAll('.student-card.present').length;
+        const totalCount = document.querySelectorAll('.student-card').length;
+
+        if (!confirm(`Submit attendance?\n\nPresent: ${presentCount}\nAbsent: ${totalCount - presentCount}\n\nThis will send notifications to students and parents.`)) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

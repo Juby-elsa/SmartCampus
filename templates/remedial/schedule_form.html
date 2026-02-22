@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Schedule Remedial Session - Smart Campus{% endblock %}
+{% block header_title %}Schedule Session{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'remedial:faculty_dashboard' %}"
+            class="text-sm text-gray-500 hover:text-[#F36F21] flex items-center gap-1 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Dashboard
+        </a>
+        <h2 class="text-2xl font-bold text-gray-900 mt-4">Create Remedial Session</h2>
+        <p class="text-gray-500">Fill in the details to schedule a new make-up class</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xl p-8">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-gray-700">Course / Subject</label>
+                <select name="course_id" required
+                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all">
+                    <option value="" disabled selected>Select a course</option>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.code }} - {{ course.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">Date & Start Time</label>
+                    <input type="datetime-local" name="date_time" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">Duration (Minutes)</label>
+                    <input type="number" name="duration" value="60" min="15" step="15" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-gray-700">Location (Choose one)</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <p class="text-xs text-gray-500 uppercase tracking-wider font-bold">Physical Classroom</p>
+                        <select name="classroom_id"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all">
+                            <option value="">-- No classroom --</option>
+                            {% for classroom in classrooms %}
+                            <option value="{{ classroom.id }}">{{ classroom }} (Cap: {{ classroom.capacity }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xs text-gray-500 uppercase tracking-wider font-bold">Online Meeting Link</p>
+                        <input type="url" name="online_link" placeholder="https://teams.microsoft.com/..."
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all">
+                    </div>
+                </div>
+                <!-- AI Enhancement Tip -->
+                <div class="mt-2 p-3 bg-orange-50 rounded-lg flex items-start gap-3 border border-orange-100">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-orange-400 mt-0.5"></i>
+                    <p class="text-xs text-orange-700">
+                        <strong>Smart Recommend:</strong> {{ recommendation }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-gray-700">Description / Topic</label>
+                <textarea name="description" rows="3" placeholder="Explain the focus of this remedial session..."
+                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F36F21] focus:border-transparent outline-none transition-all"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex gap-4">
+                <button type="submit"
+                    class="flex-1 py-4 bg-[#F36F21] text-white rounded-xl font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200">
+                    Schedule & Generate Code
+                </button>
+                <a href="{% url 'remedial:faculty_dashboard' %}"
+                    class="px-8 py-4 bg-gray-100 text-gray-600 rounded-xl font-bold hover:bg-gray-200 transition-all text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
